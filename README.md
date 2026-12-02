@@ -98,8 +98,31 @@ npm install
 npm run dev
 ```
 
-If the backend runs on a port other than 8000, start the frontend with
-`COURTVISION_API=http://127.0.0.1:<port> npm run dev`.
+`npm run dev` alone starts demo mode. To use your local backend, run
+`VITE_BACKEND=1 npm run dev`. If the backend runs on a port other than 8000,
+add `COURTVISION_API=http://127.0.0.1:<port>`.
+
+### Demo mode and Vercel
+
+Without a backend URL the frontend runs in **demo mode**:
+
+- It loads one pre-analyzed match from `frontend/public/demo/`.
+- Uploads are hidden.
+- Point-result edits are saved in the browser only.
+
+The Vercel site is this static build. The Python backend (PyTorch, YOLO, GPU)
+does not run on Vercel.
+
+- Refresh the demo from any processed match:
+  `backend/.venv/bin/python scripts/export_demo.py <match_id>`
+- Deploy: a Vercel project with root directory `frontend` (see `frontend/vercel.json`).
+- Use a hosted backend: set `VITE_API_BASE_URL=https://your-backend` on the
+  Vercel project, and `COURTVISION_CORS_ORIGINS=https://your-site.vercel.app`
+  on the backend.
+- Local dev against a local backend: `VITE_BACKEND=1 COURTVISION_API=http://127.0.0.1:8000 npm run dev`
+
+The dev server shows the Agentation feedback toolbar. Production builds do not
+include it.
 
 ### Terminal dashboard
 

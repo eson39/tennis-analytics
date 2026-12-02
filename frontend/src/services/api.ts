@@ -178,7 +178,54 @@ export interface AnalysisResponse {
   summary: MatchSummary
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? ''
+/**
+ * Two data sources:
+ * - backend mode: VITE_API_BASE_URL is set (or VITE_BACKEND=1 for the local
+ *   dev proxy). Full app: list, upload, reprocess, delete, saved edits.
+ * - demo mode: neither is set (the Vercel build). One bundled, pre-analyzed
+ *   match under /demo, read-only except point edits kept in localStorage.
+ */
+const API_BASE: string = import.meta.env.VITE_API_BASE_URL ?? ''
+export const HAS_BACKEND = Boolean(API_BASE) || import.meta.env.VITE_BACKEND === '1'
+
+const DEMO_ID = 'demo'
+const DEMO_EDITS_KEY = 'courtvision:demo-point-edits'
+
+async function getJson<T>(url: string): Promise<T> {
+  const response = await fetch(url)
+  if (!response.ok) {
+    throw new Error(await readError(response))
+  }
+  return response.json() as Promise<T>
+}
+
+function demoEdits(): Record<string, PointOutcome> {
+  try {
+    return JSON.parse(localStorage.getItem(DEMO_EDITS_KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+
+/** Recompute the won/lost totals after local edits (mirrors summarize()). */
+function applyDemoEdits(data: AnalysisResponse): AnalysisResponse {
+  const edits = demoEdits()
+  const points = data.analysis.points.map((p) =>
+    edits[p.point_id] ? { ...p, outcome: edits[p.point_id], outcome_source: 'manual' as const } : p,
+  )
+  const wins = points.filter((p) => p.outcome === 'won').length
+  const losses = points.filter((p) => p.outcome === 'lost').length
+  return {
+    ...data,
+    analysis: { ...data.analysis, points },
+    summary: {
+      ...data.summary,
+      wins,
+      losses,
+      unknown_outcomes: points.length - wins - losses,
+    },
+  }
+}
 
 async function readError(response: Response): Promise<string> {
   try {
@@ -190,19 +237,17 @@ async function readError(response: Response): Promise<string> {
 }
 
 export async function listMatches(): Promise<Match[]> {
-  const response = await fetch(`${API_BASE}/matches`)
-  if (!response.ok) {
-    throw new Error(await readError(response))
+  if (!HAS_BACKEND) {
+    return [await getJson<Match>('/demo/match.json')].map((m) => ({ ...m, match_id: DEMO_ID }))
   }
-  return response.json()
+  return getJson<Match[]>(`${API_BASE}/matches`)
 }
 
 export async function getMatch(matchId: string): Promise<Match> {
-  const response = await fetch(`${API_BASE}/matches/${matchId}`)
-  if (!response.ok) {
-    throw new Error(await readError(response))
+  if (!HAS_BACKEND) {
+    return { ...(await getJson<Match>('/demo/match.json')), match_id: DEMO_ID }
   }
-  return response.json()
+  return getJson<Match>(`${API_BASE}/matches/${matchId}`)
 }
 
 export async function getMatchStatus(matchId: string): Promise<MatchStatusResponse> {
@@ -250,29 +295,27 @@ export async function deleteMatch(matchId: string): Promise<void> {
 }
 
 export async function getCourt(matchId: string): Promise<CourtData> {
-  const response = await fetch(`${API_BASE}/matches/${matchId}/court`)
-  if (!response.ok) {
-    throw new Error(await readError(response))
+  if (!HAS_BACKEND) {
+    return getJson<CourtData>('/demo/court.json')
   }
-  const data = (await response.json()) as { court: CourtData }
-  return data.court
+  return (await getJson<{ court: CourtData }>(`${API_BASE}/matches/${matchId}/court`)).court
 }
 
 export async function getTracking(matchId: string): Promise<TrackingData> {
-  const response = await fetch(`${API_BASE}/matches/${matchId}/tracking`)
-  if (!response.ok) {
-    throw new Error(await readError(response))
+  if (!HAS_BACKEND) {
+    return getJson<TrackingData>('/demo/tracking.json')
   }
-  const data = (await response.json()) as { tracking: TrackingData }
-  return data.tracking
+  return (await getJson<{ tracking: TrackingData }>(`${API_BASE}/matches/${matchId}/tracking`))
+    .tracking
 }
 
 export async function getAnalysis(matchId: string): Promise<AnalysisResponse> {
-  const response = await fetch(`${API_BASE}/matches/${matchId}/analysis`)
-  if (!response.ok) {
-    throw new Error(await readError(response))
+  if (!HAS_BACKEND) {
+    const analysis = await getJson<Analysis>('/demo/analysis.json')
+    const summary = await getJson<MatchSummary>('/demo/summary.json')
+    return applyDemoEdits({ match_id: DEMO_ID, analysis, summary })
   }
-  return response.json()
+  return getJson<AnalysisResponse>(`${API_BASE}/matches/${matchId}/analysis`)
 }
 
 export async function updatePointOutcome(
@@ -280,6 +323,12 @@ export async function updatePointOutcome(
   pointId: number,
   outcome: PointOutcome,
 ): Promise<AnalysisResponse> {
+  if (!HAS_BACKEND) {
+    const edits = demoEdits()
+    edits[pointId] = outcome
+    localStorage.setItem(DEMO_EDITS_KEY, JSON.stringify(edits))
+    return getAnalysis(matchId)
+  }
   const response = await fetch(`${API_BASE}/matches/${matchId}/points/${pointId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
@@ -292,7 +341,7 @@ export async function updatePointOutcome(
 }
 
 export function matchVideoUrl(match: Match): string {
-  return `${API_BASE}${match.video_url}`
+  return HAS_BACKEND ? `${API_BASE}${match.video_url}` : match.video_url
 }
 
 export function isProcessingStatus(status: MatchStatus): boolean {

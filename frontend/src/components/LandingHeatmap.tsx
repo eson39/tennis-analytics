@@ -17,11 +17,11 @@ export function LandingHeatmap({ grid, landings, color, title }: LandingHeatmapP
   const toView = (x: number) => 1 - x
 
   return (
-    <figure className="flex flex-col gap-1.5">
-      <figcaption className="text-caption text-text-tertiary">{title}</figcaption>
+    <figure className="mx-auto flex w-full max-w-[200px] flex-col gap-1.5">
+      <figcaption className="text-xs text-muted">{title}</figcaption>
       <div className="relative">
-        <p className="mb-1 text-center text-[10px] font-medium tracking-wide text-text-tertiary uppercase">Net</p>
-        <svg viewBox="0 0 3 3" className="aspect-square w-full overflow-hidden rounded-lg bg-neutral-100">
+        <p className="mb-1 text-center text-[10px] font-medium tracking-widest text-faint uppercase">Net</p>
+        <svg viewBox="0 0 3 3" className="aspect-square w-full overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-inset ring-border">
           {grid.map((row, depth) =>
             row.map((value, width) => (
               <g key={`${depth}-${width}`}>
@@ -65,7 +65,7 @@ export function LandingHeatmap({ grid, landings, color, title }: LandingHeatmapP
           </g>
 
         </svg>
-        <p className="mt-1 text-center text-[10px] font-medium tracking-wide text-text-tertiary uppercase">
+        <p className="mt-1 text-center text-[10px] font-medium tracking-widest text-faint uppercase">
           Baseline
         </p>
       </div>

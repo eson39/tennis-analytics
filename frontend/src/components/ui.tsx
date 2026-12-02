@@ -1,113 +1,79 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import type { RemixiconComponentType } from '@remixicon/react'
+import { Fragment, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { motion } from 'motion/react'
+import type { LucideIcon } from 'lucide-react'
 import type { MatchStatus } from '../services/api'
 import { cx } from '../lib/cx'
 
-type IconComponent = RemixiconComponentType
-
-
-/* ---------------------------------------------------------------------------
- * Button — BoardUI variants (primary gradient, secondary, ghost, danger) and
- * sizes (medium 36px / small 32px). Icons render at the size's fixed scale.
- * ------------------------------------------------------------------------- */
-
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
-type ButtonSize = 'medium' | 'small'
-
-interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
-  variant?: ButtonVariant
-  size?: ButtonSize
-  leadingIcon?: IconComponent
-  iconOnly?: boolean
-  children?: ReactNode
-}
-
-const BUTTON_SIZE: Record<ButtonSize, string> = {
-  medium: 'h-9 rounded-2lg px-3 text-sm font-medium',
-  small: 'h-8 rounded-lg px-2.5 text-sm font-medium',
-}
-
-const BUTTON_ICON_ONLY: Record<ButtonSize, string> = {
-  medium: 'size-9 rounded-2lg p-0',
-  small: 'size-8 rounded-lg p-0',
-}
-
-const BUTTON_ICON: Record<ButtonSize, string> = {
-  medium: 'size-5',
-  small: 'size-[18px]',
-}
+/* Button — shadcn new-york sizing (h-8 / size-8), monochrome primary like the
+   portfolio, hairline secondary, quiet ghost. */
+type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 
 const BUTTON_VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-button-primary text-white',
+  primary: 'bg-foreground text-white hover:bg-neutral-800 disabled:bg-neutral-300',
   secondary:
-    'bg-white text-text-primary border border-border-default shadow-[0_1px_1px_0_rgb(0_0_0/0.05)] hover:bg-neutral-100 hover:border-border-hover active:bg-neutral-200 disabled:bg-neutral-100 disabled:text-text-tertiary disabled:shadow-none',
-  ghost:
-    'bg-accent-50 text-accent-700 hover:bg-accent-100 active:bg-accent-200 disabled:bg-accent-50 disabled:text-accent-300',
-  danger:
-    'bg-white text-red-600 border border-border-default hover:bg-red-50 hover:border-red-200 active:bg-red-100 disabled:text-red-300 disabled:bg-white',
+    'border border-border bg-white text-foreground hover:border-neutral-300 hover:bg-neutral-50 disabled:text-faint',
+  ghost: 'text-muted hover:bg-black/5 hover:text-foreground disabled:text-faint',
 }
 
 export function Button({
   variant = 'secondary',
-  size = 'medium',
-  leadingIcon: Icon,
+  icon: Icon,
   iconOnly = false,
   className,
   children,
   type = 'button',
   ...props
-}: ButtonProps) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant
+  icon?: LucideIcon
+  iconOnly?: boolean
+}) {
   return (
     <button
       type={type}
       className={cx(
-        'press inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap select-none',
-        'outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2',
+        'press inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap select-none',
+        'outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-1',
         'disabled:cursor-not-allowed',
-        iconOnly ? BUTTON_ICON_ONLY[size] : BUTTON_SIZE[size],
-        // Optical alignment: 2px less padding on the icon side.
-        Icon && !iconOnly && (size === 'medium' ? 'ps-2.5' : 'ps-2'),
+        iconOnly ? 'size-8' : Icon ? 'h-8 ps-2.5 pe-3' : 'h-8 px-3',
         BUTTON_VARIANT[variant],
         className,
       )}
       {...props}
     >
-      {Icon ? <Icon className={cx(BUTTON_ICON[size], 'shrink-0')} aria-hidden /> : null}
+      {Icon ? <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden /> : null}
       {children}
     </button>
   )
 }
 
-/* ---------------------------------------------------------------------------
- * Chip — BoardUI status chip colors.
- * ------------------------------------------------------------------------- */
+/* Chip — opticon status chip: tinted /10 fill, -700 text (light theme),
+   /20 inset ring, rounded-full. */
+type ChipTone = 'neutral' | 'cyan' | 'amber' | 'emerald' | 'red' | 'lime'
 
-type ChipColor = 'lime' | 'rose' | 'yellow' | 'blue' | 'neutral' | 'p1' | 'p2'
-
-const CHIP_COLOR: Record<ChipColor, string> = {
-  lime: 'bg-lime-200 text-lime-800',
-  rose: 'bg-rose-200 text-rose-800',
-  yellow: 'bg-yellow-200 text-yellow-800',
-  blue: 'bg-blue-100 text-blue-700',
-  neutral: 'bg-neutral-200 text-neutral-600',
-  p1: 'bg-p1-soft text-p1-text',
-  p2: 'bg-p2-soft text-p2-text',
+const CHIP_TONE: Record<ChipTone, string> = {
+  neutral: 'bg-neutral-500/10 text-neutral-600 ring-neutral-500/20',
+  cyan: 'bg-cyan-500/10 text-cyan-700 ring-cyan-500/25',
+  amber: 'bg-amber-500/10 text-amber-700 ring-amber-500/25',
+  emerald: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20',
+  red: 'bg-red-500/10 text-red-700 ring-red-500/20',
+  lime: 'bg-lime-500/15 text-lime-800 ring-lime-600/25',
 }
 
 export function Chip({
-  color = 'neutral',
+  tone = 'neutral',
   className,
   children,
 }: {
-  color?: ChipColor
+  tone?: ChipTone
   className?: string
   children: ReactNode
 }) {
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-caption whitespace-nowrap tabular-nums',
-        CHIP_COLOR[color],
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] leading-4 font-medium whitespace-nowrap tabular-nums ring-1 ring-inset',
+        CHIP_TONE[tone],
         className,
       )}
     >
@@ -116,143 +82,120 @@ export function Chip({
   )
 }
 
-const STATUS_CHIP: Record<MatchStatus, { color: ChipColor; label: string }> = {
-  uploaded: { color: 'neutral', label: 'Uploaded' },
-  queued: { color: 'neutral', label: 'Queued' },
-  processing: { color: 'blue', label: 'Processing' },
-  analyzing: { color: 'blue', label: 'Analyzing' },
-  completed: { color: 'lime', label: 'Ready' },
-  failed: { color: 'rose', label: 'Failed' },
+const STATUS: Record<MatchStatus, { tone: ChipTone; label: string; live?: boolean }> = {
+  uploaded: { tone: 'neutral', label: 'Uploaded' },
+  queued: { tone: 'neutral', label: 'Queued', live: true },
+  processing: { tone: 'cyan', label: 'Processing', live: true },
+  analyzing: { tone: 'cyan', label: 'Analyzing', live: true },
+  completed: { tone: 'emerald', label: 'Analyzed' },
+  failed: { tone: 'red', label: 'Failed' },
 }
 
 export function StatusChip({ status, progress }: { status: MatchStatus; progress?: number | null }) {
-  const { color, label } = STATUS_CHIP[status]
-  const busy = status === 'processing' || status === 'analyzing' || status === 'queued'
+  const { tone, label, live } = STATUS[status]
   return (
-    <Chip color={color}>
+    <Chip tone={tone}>
+      {live ? (
+        <span className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" aria-hidden />
+      ) : null}
       {label}
-      {busy && typeof progress === 'number' && progress > 0 ? ` ${Math.round(progress * 100)}%` : ''}
+      {live && typeof progress === 'number' && progress > 0 ? ` ${Math.round(progress * 100)}%` : ''}
     </Chip>
   )
 }
 
-/* ---------------------------------------------------------------------------
- * SegmentedControl — BoardUI solid variant: neutral track, white selected
- * segment with a 2xs shadow. Switching is high-frequency, so only color
- * changes, instantly.
- * ------------------------------------------------------------------------- */
+/* Kbd — opticon shortcut hint. */
+export function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="rounded border border-border bg-white px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted">
+      {children}
+    </kbd>
+  )
+}
 
-export interface Segment<T extends string> {
+/* TextTabs — portfolio ViewToggle: plain text tabs separated by "/", active
+   in foreground with a 1px underline that slides between tabs. */
+export interface TextTab<T extends string> {
   value: T
   label: ReactNode
   disabled?: boolean
 }
 
-export function SegmentedControl<T extends string>({
+export function TextTabs<T extends string>({
+  id,
   value,
   onChange,
-  segments,
+  tabs,
   label,
-  className,
 }: {
+  id: string
   value: T
   onChange: (value: T) => void
-  segments: Segment<T>[]
+  tabs: TextTab<T>[]
   label: string
-  className?: string
 }) {
   return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className={cx('flex gap-0.5 rounded-2lg bg-neutral-100 p-1', className)}
-    >
-      {segments.map((segment) => {
-        const selected = segment.value === value
+    <div role="tablist" aria-label={label} className="flex items-center gap-2 text-sm">
+      {tabs.map((tab, i) => {
+        const selected = tab.value === value
         return (
-          <button
-            key={segment.value}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            disabled={segment.disabled}
-            onClick={() => onChange(segment.value)}
-            className={cx(
-              // Track radius 10px = segment radius 6px + 4px padding.
-              'inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 py-1 text-body whitespace-nowrap',
-              'outline-none focus-visible:ring-2 focus-visible:ring-accent-500',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-              selected
-                ? 'bg-white font-medium text-text-primary shadow-[0_1px_2px_0_rgb(0_0_0/0.06),0_0_0_1px_rgb(0_0_0/0.04)]'
-                : 'text-text-secondary hover:text-text-primary',
-            )}
-          >
-            {segment.label}
-          </button>
+          <Fragment key={tab.value}>
+            {i > 0 ? (
+              <span className="text-neutral-300 select-none" aria-hidden>
+                /
+              </span>
+            ) : null}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              disabled={tab.disabled}
+              onClick={() => onChange(tab.value)}
+              className={cx(
+                'relative inline-flex cursor-pointer items-center gap-1.5 pb-0.5 transition-colors duration-150 ease-out outline-none',
+                'focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-accent/60',
+                'disabled:cursor-not-allowed disabled:opacity-40',
+                selected ? 'text-foreground' : 'text-faint hover:text-muted',
+              )}
+            >
+              {tab.label}
+              {selected ? (
+                <motion.span
+                  layoutId={`${id}-underline`}
+                  className="absolute inset-x-0 -bottom-px h-px bg-foreground/40"
+                  transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
+                  aria-hidden
+                />
+              ) : null}
+            </button>
+          </Fragment>
         )
       })}
     </div>
   )
 }
 
-/* ---------------------------------------------------------------------------
- * Toggle pill for overlay layers (on/off, high-frequency → instant).
- * ------------------------------------------------------------------------- */
-
-export function TogglePill({
-  pressed,
-  onChange,
-  icon: Icon,
-  children,
-}: {
-  pressed: boolean
-  onChange: (pressed: boolean) => void
-  icon?: IconComponent
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={() => onChange(!pressed)}
-      className={cx(
-        'press inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border ps-2 pe-2.5 text-sm',
-        'outline-none focus-visible:ring-2 focus-visible:ring-accent-500',
-        pressed
-          ? 'border-accent-200 bg-accent-50 font-medium text-accent-700'
-          : 'border-border-default bg-white text-text-secondary hover:border-border-hover hover:text-text-primary',
-      )}
-    >
-      {Icon ? <Icon className="size-4 shrink-0" aria-hidden /> : null}
-      {children}
-    </button>
-  )
-}
-
-/* ---------------------------------------------------------------------------
- * Notice — inline alert row.
- * ------------------------------------------------------------------------- */
-
-export function Notice({
+/* Banner row for errors and warnings (opticon tinted banner). */
+export function Banner({
   tone,
   icon: Icon,
   children,
 }: {
-  tone: 'error' | 'warning' | 'info'
-  icon: IconComponent
+  tone: 'red' | 'amber' | 'cyan'
+  icon: LucideIcon
   children: ReactNode
 }) {
   const styles = {
-    error: 'bg-rose-50 text-rose-800 [&_svg]:text-rose-600',
-    warning: 'bg-amber-50 text-amber-900 [&_svg]:text-amber-600',
-    info: 'bg-accent-50 text-accent-700 [&_svg]:text-accent-600',
+    red: 'bg-red-500/10 text-red-800 ring-red-500/20',
+    amber: 'bg-amber-500/10 text-amber-900 ring-amber-500/25',
+    cyan: 'bg-cyan-500/10 text-cyan-900 ring-cyan-500/25',
   }[tone]
   return (
     <div
-      className={cx('flex items-start gap-2 rounded-2lg px-3 py-2.5 text-body', styles)}
-      role={tone === 'error' ? 'alert' : 'status'}
+      className={cx('flex items-start gap-2 rounded-lg px-3 py-2 text-sm ring-1 ring-inset', styles)}
+      role={tone === 'red' ? 'alert' : 'status'}
     >
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <Icon className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden />
       <div className="min-w-0">{children}</div>
     </div>
   )

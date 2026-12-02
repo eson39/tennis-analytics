@@ -4,7 +4,7 @@ import { findFrameAtTime } from '../lib/trackingSync'
 import { BALL_COLOR, PLAYER_COLORS as PLAYER_COLOR_BY_KEY } from '../lib/court'
 
 const PLAYER_COLORS = [PLAYER_COLOR_BY_KEY.player_1, PLAYER_COLOR_BY_KEY.opponent]
-const LABEL_FONT = '600 12px Inter, system-ui, sans-serif'
+const LABEL_FONT = '600 12px Figtree, system-ui, sans-serif'
 
 interface VideoOverlayProps {
   videoRef: React.RefObject<HTMLVideoElement | null>
@@ -124,7 +124,7 @@ export function VideoOverlay({
         (f) => f.ball && f.timestamp_ms <= nowMs && nowMs - f.timestamp_ms <= BALL_TRAIL_MS,
       )
       if (trail.length > 1) {
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.7)'
+        ctx.strokeStyle = 'rgba(163, 230, 53, 0.75)'
         ctx.lineWidth = 3
         ctx.lineCap = 'round'
         ctx.lineJoin = 'round'
@@ -141,7 +141,7 @@ export function VideoOverlay({
         const [bx, by] = ball.xy
         ctx.beginPath()
         ctx.arc(bx * scaleX, by * scaleY, 7, 0, Math.PI * 2)
-        ctx.fillStyle = ball.interpolated ? 'rgba(253, 224, 71, 0.55)' : BALL_COLOR
+        ctx.fillStyle = ball.interpolated ? 'rgba(163, 230, 53, 0.55)' : BALL_COLOR
         ctx.fill()
         ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)'
         ctx.lineWidth = 1.5

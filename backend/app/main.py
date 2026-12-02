@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import os
 import sys
 from pathlib import Path
 
@@ -49,11 +50,20 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="CourtVision API", version="0.3.0", lifespan=lifespan)
 
+# Extra origins (e.g. the Vercel site) via COURTVISION_CORS_ORIGINS,
+# comma-separated.
+_extra_origins = [
+    origin.strip()
+    for origin in os.environ.get("COURTVISION_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        *_extra_origins,
     ],
     allow_credentials=True,
     allow_methods=["*"],

@@ -1,162 +1,106 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
- * Design tokens, adapted from Johnathan Mo's BoardUI system
- * (23jmo/columbia-catalog styles/theme.css): Inter + IBM Plex Mono, Tailwind
- * neutrals, a blue accent ramp, soft layered shadows and gradient primary
- * buttons. Surface and motion values follow the jmo-workflow better-ui skill.
+ * Design language from Johnathan Mo's projects (23jmo):
+ *   - Johnathan-Portfolio: light #fafafa ground with a 20px dot grid, Figtree,
+ *     #1a1a1a / #6b7280 / #e5e7eb, hairlines instead of boxes.
+ *   - opticon: cyan accent oklch(0.715 0.143 211), Fira Mono for counters,
+ *     uppercase tracking-widest section labels, tinted /10 status chips,
+ *     media on black with glass pills, replay scrubber.
+ * Surface and motion values follow the jmo-workflow better-ui and animate
+ * skills.
  * --------------------------------------------------------------------------- */
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Fira Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --color-neutral-100: #f7f7f7;
-  --color-neutral-200: #ebebeb;
-  --color-blue-400: #3392ff;
+  --color-background: #fafafa;
+  --color-foreground: #1a1a1a;
+  --color-muted: #6b7280;
+  --color-faint: #9ca3af;
+  --color-border: #e5e7eb;
+  --color-accent: oklch(0.715 0.143 211);
+  --color-accent-ink: var(--color-cyan-700);
 
-  --color-accent-50: var(--color-blue-50);
-  --color-accent-100: var(--color-blue-100);
-  --color-accent-200: var(--color-blue-200);
-  --color-accent-300: var(--color-blue-300);
-  --color-accent-400: var(--color-blue-400);
-  --color-accent-500: var(--color-blue-500);
-  --color-accent-600: var(--color-blue-600);
-  --color-accent-700: var(--color-blue-700);
-
-  --radius-2lg: 10px;
+  /* Players and ball: cyan P1, amber P2, tennis-ball lime. */
+  --color-p1: var(--color-cyan-500);
+  --color-p2: var(--color-amber-500);
+  --color-ball: #a3e635;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  /* Text roles: size + line-height + weight in one utility. */
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1rem;
-  --text-caption--font-weight: 500;
-  --text-body: 0.875rem;
-  --text-body--line-height: 1.25rem;
-  --text-title: 1rem;
-  --text-title--line-height: 1.5rem;
-  --text-title--font-weight: 600;
-  --text-metric: 1.75rem;
-  --text-metric--line-height: 2.25rem;
-  --text-metric--font-weight: 500;
-  --text-metric--letter-spacing: -0.01em;
-
-  /* Players: BoardUI chart-1 (teal) and chart-3 (pink). Both read clearly on
-     the blue court in the video and the court view. */
-  --color-p1: var(--color-teal-500);
-  --color-p1-soft: var(--color-teal-100);
-  --color-p1-text: var(--color-teal-700);
-  --color-p2: var(--color-pink-500);
-  --color-p2-soft: var(--color-pink-100);
-  --color-p2-text: var(--color-pink-700);
-  --color-ball: var(--color-yellow-300);
+  --shadow-ring:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06),
+    0px 1px 2px -1px oklch(0 0 0 / 0.06),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+  --shadow-ring-hover:
+    0px 0px 0px 1px oklch(0 0 0 / 0.08),
+    0px 1px 2px -1px oklch(0 0 0 / 0.08),
+    0px 2px 4px 0px oklch(0 0 0 / 0.06);
 }
 
 :root {
   color-scheme: light;
-  --color-text-primary: var(--color-neutral-950);
-  --color-text-secondary: var(--color-neutral-500);
-  --color-text-tertiary: var(--color-neutral-400);
-  --color-background-full: var(--color-white);
-  --color-background-secondary: var(--color-neutral-100);
-  --color-background-tertiary: var(--color-neutral-200);
-  --color-border-default: var(--color-neutral-200);
-  --color-border-hover: var(--color-neutral-300);
-
-  /* better-ui shadow ring: 1px ring + lift + ambient depth. */
-  --shadow-border:
-    0px 0px 0px 1px oklch(0 0 0 / 0.06),
-    0px 1px 2px -1px oklch(0 0 0 / 0.06),
-    0px 2px 4px 0px oklch(0 0 0 / 0.04);
-  --shadow-border-hover:
-    0px 0px 0px 1px oklch(0 0 0 / 0.08),
-    0px 1px 2px -1px oklch(0 0 0 / 0.08),
-    0px 2px 4px 0px oklch(0 0 0 / 0.06);
-
-  --gradient-button-primary: linear-gradient(180deg, var(--color-accent-500) 0%, var(--color-accent-600) 100%);
-  --gradient-button-primary-hover: linear-gradient(180deg, var(--color-accent-400) 0%, var(--color-accent-500) 100%);
-  --gradient-button-primary-active: linear-gradient(180deg, var(--color-accent-600) 0%, var(--color-accent-700) 100%);
 }
 
-@theme inline {
-  --color-text-primary: var(--color-text-primary);
-  --color-text-secondary: var(--color-text-secondary);
-  --color-text-tertiary: var(--color-text-tertiary);
-  --color-background-full: var(--color-background-full);
-  --color-background-secondary: var(--color-background-secondary);
-  --color-background-tertiary: var(--color-background-tertiary);
-  --color-border-default: var(--color-border-default);
-  --color-border-hover: var(--color-border-hover);
-  --shadow-border: var(--shadow-border);
-  --shadow-border-hover: var(--shadow-border-hover);
+html {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* Elevated surface: shadow ring for depth, transparent border so
-   forced-colors mode still draws an edge. */
-@utility surface {
-  background-color: var(--color-background-full);
-  border: 1px solid transparent;
-  box-shadow: var(--shadow-border);
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+  /* Portfolio dot grid. */
+  background-image: radial-gradient(circle, rgb(0 0 0 / 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
-/* Press feedback: scale to 0.96 over 150ms ease-out; disabled never scales. */
+* {
+  box-sizing: border-box;
+}
+
+/* Section label (opticon). */
+@utility label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+/* Card: translucent white over the dot grid with a hairline. Shadow ring on
+   hover only where the card is interactive (.card-interactive). */
+@utility card {
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background-color: rgb(255 255 255 / 0.75);
+  backdrop-filter: blur(2px);
+}
+
+/* Press feedback: scale 0.96, 150ms ease-out, never when disabled. */
 @utility press {
-  transition-property: scale, background-color, border-color, box-shadow, color;
+  transition-property: scale, background-color, border-color, color, box-shadow, opacity;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
   -webkit-tap-highlight-color: transparent;
 
-  &:active:not(:disabled):not([aria-disabled="true"]) {
-    scale: 0.96;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &:active:not(:disabled) {
-      scale: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled):not([aria-disabled="true"]) {
+      scale: 0.96;
     }
   }
 }
 
-/* BoardUI primary button: default gradient on the element, hover gradient on
-   ::before fading in (background-image can't be transitioned directly). */
-@utility bg-button-primary {
-  position: relative;
-  isolation: isolate;
-  background-image: var(--gradient-button-primary);
-  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.2), 0 1px 2px 0 rgb(0 0 0 / 0.08);
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    border-radius: inherit;
-    background-image: var(--gradient-button-primary-hover);
-    opacity: 0;
-    transition: opacity 150ms ease-out;
-  }
-  @media (hover: hover) {
-    &:hover:not(:disabled)::before {
-      opacity: 1;
-    }
-  }
-  &:active:not(:disabled) {
-    background-image: var(--gradient-button-primary-active);
-  }
-  &:active:not(:disabled)::before {
-    opacity: 0;
-  }
-  &:disabled {
-    background-image: linear-gradient(180deg, var(--color-neutral-200) 0%, var(--color-neutral-300) 100%);
-    color: var(--color-neutral-500);
-    box-shadow: none;
-  }
-}
-
-/* Staged entrance for infrequent moments (a match's stats appearing):
-   opacity + 4px blur + 12px rise over 300ms, staggered 100ms by --i.
-   Reduced motion gets an opacity-only fade. */
+/* First-load entrance: opacity + 4px blur + 12px rise, 300ms ease-out,
+   staggered 100ms via --i. Reduced motion: opacity only. */
 @keyframes enter {
   from {
     opacity: 0;
@@ -170,34 +114,64 @@
   }
 }
 @utility enter {
-  animation: enter-fade 300ms ease-out both;
+  animation: enter-fade 300ms var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 100ms);
   @media (prefers-reduced-motion: no-preference) {
     animation-name: enter;
   }
 }
 
-:root {
-  font-family: var(--font-sans);
-  color: var(--color-text-primary);
-  background: var(--color-background-full);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "cv11", "ss01";
+/* One-shot ring on the newest bounce in the court view. */
+@keyframes bounce-ring {
+  from {
+    opacity: 0.9;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+@utility bounce-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bounce-ring 400ms var(--ease-out) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0;
+  }
 }
 
-* {
-  box-sizing: border-box;
-}
+/* Native range input styled as a thin scrubber track. */
+@utility scrub {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-#root {
-  min-height: 100vh;
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    background: transparent;
+  }
+  &::-moz-range-track {
+    height: 4px;
+    background: transparent;
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    border-radius: 9999px;
+    background: var(--color-foreground);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: var(--color-foreground);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
 }

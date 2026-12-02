@@ -64,7 +64,7 @@ export function CourtMinimap({ tracking, analysis, currentTime, heatmapFor }: Co
       role="img"
       aria-label="Top-down court view"
     >
-      <rect x={VIEW.x} y={VIEW.y} width={VIEW.w} height={VIEW.h} fill="#1f4e79" />
+      <rect x={VIEW.x} y={VIEW.y} width={VIEW.w} height={VIEW.h} fill="#1e4f7a" />
       <rect x={0} y={0} width={COURT.doublesWidth} height={COURT.length} fill="#2b6cb0" />
 
       {grid
@@ -112,16 +112,29 @@ export function CourtMinimap({ tracking, analysis, currentTime, heatmapFor }: Co
         ? bounces.map((b) => {
             const isLatest = b === latestBounce
             return (
-              <circle
-                key={b.frame_index}
-                cx={b.court_xy[0]}
-                cy={b.court_xy[1]}
-                r={isLatest ? 0.32 : 0.2}
-                fill={isLatest ? BALL_COLOR : '#fef9c3'}
-                stroke="#0f172a"
-                strokeWidth={0.05}
-                opacity={isLatest ? 1 : 0.65}
-              />
+              <g key={b.frame_index}>
+                {/* Remounts per bounce, so the ring plays once when it lands. */}
+                {isLatest ? (
+                  <circle
+                    className="bounce-ring"
+                    cx={b.court_xy[0]}
+                    cy={b.court_xy[1]}
+                    r={0.32}
+                    fill="none"
+                    stroke={BALL_COLOR}
+                    strokeWidth={0.12}
+                  />
+                ) : null}
+                <circle
+                  cx={b.court_xy[0]}
+                  cy={b.court_xy[1]}
+                  r={isLatest ? 0.32 : 0.2}
+                  fill={isLatest ? BALL_COLOR : '#ecfccb'}
+                  stroke="#1a1a1a"
+                  strokeWidth={0.05}
+                  opacity={isLatest ? 1 : 0.7}
+                />
+              </g>
             )
           })
         : null}
