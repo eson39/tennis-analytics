@@ -4,7 +4,7 @@ import { findFrameAtTime } from '../lib/trackingSync'
 import { BALL_COLOR, PLAYER_COLORS as PLAYER_COLOR_BY_KEY } from '../lib/court'
 
 const PLAYER_COLORS = [PLAYER_COLOR_BY_KEY.player_1, PLAYER_COLOR_BY_KEY.opponent]
-const LABEL_FONT = '600 12px Figtree, system-ui, sans-serif'
+const LABEL_FONT = '600 11px Figtree, system-ui, sans-serif'
 
 interface VideoOverlayProps {
   videoRef: React.RefObject<HTMLVideoElement | null>
@@ -64,19 +64,11 @@ export function VideoOverlay({
     const scaleY = height / sourceHeight
 
     if (showCourtKeypoints && court?.keypoints?.length) {
-      court.keypoints.forEach((point, index) => {
-        const x = point[0] * scaleX
-        const y = point[1] * scaleY
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)'
-        ctx.lineWidth = 1.5
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)'
+      court.keypoints.forEach((point) => {
         ctx.beginPath()
-        ctx.arc(x, y, 4, 0, Math.PI * 2)
+        ctx.arc(point[0] * scaleX, point[1] * scaleY, 2.5, 0, Math.PI * 2)
         ctx.fill()
-        ctx.stroke()
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'
-        ctx.font = '500 10px "IBM Plex Mono", ui-monospace, monospace'
-        ctx.fillText(String(index), x + 6, y - 6)
       })
     }
 
@@ -84,36 +76,35 @@ export function VideoOverlay({
     const players = (frame?.players ?? []) as TrackedPlayer[]
     players.forEach((player, index) => {
       const color = PLAYER_COLORS[(player.track_id - 1) % PLAYER_COLORS.length] ?? PLAYER_COLORS[index % 2]
-      const [x1, y1, x2, y2] = player.bbox
-      const left = x1 * scaleX
+      const [x1, y1, x2] = player.bbox
+      const cx = ((x1 + x2) / 2) * scaleX
       const top = y1 * scaleY
-      const right = x2 * scaleX
-      const bottom = y2 * scaleY
 
       if (showBoxes) {
-        ctx.strokeStyle = color
-        ctx.lineWidth = 2
-        ctx.beginPath()
-        ctx.roundRect(left, top, right - left, bottom - top, 4)
-        ctx.stroke()
-        // Label tag above the box.
+        // A small name tag floating above the player, no box.
         const label = `P${player.track_id}`
         ctx.font = LABEL_FONT
-        const tagW = ctx.measureText(label).width + 10
-        const tagY = Math.max(0, top - 20)
+        const tagW = ctx.measureText(label).width + 22
+        const tagH = 18
+        const tagX = cx - tagW / 2
+        const tagY = Math.max(2, top - tagH - 8)
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)'
+        ctx.beginPath()
+        ctx.roundRect(tagX, tagY, tagW, tagH, 9)
+        ctx.fill()
         ctx.fillStyle = color
         ctx.beginPath()
-        ctx.roundRect(left, tagY, tagW, 17, 4)
+        ctx.arc(tagX + 7, tagY + tagH / 2, 2.5, 0, Math.PI * 2)
         ctx.fill()
         ctx.fillStyle = '#fff'
-        ctx.fillText(label, left + 5, tagY + 13)
+        ctx.fillText(label, tagX + 14, tagY + 12.5)
       }
 
       if (showMarkers) {
         const [fx, fy] = player.foot
         ctx.fillStyle = color
         ctx.beginPath()
-        ctx.arc(fx * scaleX, fy * scaleY, 5, 0, Math.PI * 2)
+        ctx.arc(fx * scaleX, fy * scaleY, 4, 0, Math.PI * 2)
         ctx.fill()
       }
     })

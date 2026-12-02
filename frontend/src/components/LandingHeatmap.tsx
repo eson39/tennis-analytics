@@ -17,7 +17,7 @@ export function LandingHeatmap({ grid, landings, color, title }: LandingHeatmapP
   const toView = (x: number) => 1 - x
 
   return (
-    <figure className="mx-auto flex w-full max-w-[200px] flex-col gap-1.5">
+    <figure className="flex w-full max-w-[200px] flex-col gap-1.5">
       <figcaption className="text-xs text-muted">{title}</figcaption>
       <div className="relative">
         <p className="mb-1 text-center text-[10px] font-medium tracking-widest text-faint uppercase">Net</p>
@@ -33,6 +33,7 @@ export function LandingHeatmap({ grid, landings, color, title }: LandingHeatmapP
                   fill={color}
                   opacity={value > 0 ? 0.18 + 0.72 * (value / max) : 0}
                 />
+{value > 0 ? (
                 <text
                   x={2 - width + 0.5}
                   y={depth + 0.56}
@@ -40,10 +41,10 @@ export function LandingHeatmap({ grid, landings, color, title }: LandingHeatmapP
                   fontSize={0.26}
                   fontWeight={600}
                   fill={value / max > 0.55 ? '#fff' : '#0a0a0a'}
-                  opacity={value > 0 ? 1 : 0.35}
                 >
                   {value.toFixed(0)}%
                 </text>
+                ) : null}
               </g>
             )),
           )}

@@ -19,10 +19,9 @@ import {
 } from '../services/api'
 import { flattenShots, pointAt, shotAt } from '../lib/timeline'
 import { useVideo } from '../lib/useVideo'
-import { formatTimecode } from '../lib/court'
 import { CourtMinimap } from './CourtMinimap'
 import { CurrentShot } from './CurrentShot'
-import { PlayerPanels, PointsTable, StatStrip } from './AnalysisPanels'
+import { Insights } from './Insights'
 import { Scrubber, type OverlayLayer } from './Scrubber'
 import { VideoOverlay } from './VideoOverlay'
 import { Banner, TextTabs } from './ui'
@@ -39,7 +38,7 @@ export function MatchView({ match }: { match: Match }) {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [courtView, setCourtView] = useState<CourtView>('live')
   const [savingPointId, setSavingPointId] = useState<number | null>(null)
-  const [layers, setLayers] = useState({ court: true, players: true, feet: false, ball: true })
+  const [layers, setLayers] = useState({ court: false, players: true, feet: false, ball: true })
 
   const video = useVideo(videoRef, tracking?.fps ?? 30, match.match_id)
 
@@ -70,8 +69,7 @@ export function MatchView({ match }: { match: Match }) {
   const shots = useMemo(() => flattenShots(analysis), [analysis])
   const currentShot = shotAt(shots, video.time)
   const currentPoint = pointAt(analysis, video.time)
-  const shotsSoFar = shots.filter((s) => s.time_s <= video.time + 0.02).length
-
+  
   // Keyboard: Space play/pause, ←/→ frame, Shift+←/→ previous/next shot, 1/2/3 speed.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -201,9 +199,6 @@ export function MatchView({ match }: { match: Match }) {
                 {pillPoint}
               </span>
             ) : null}
-            <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[11px] text-white tabular-nums backdrop-blur-sm">
-              {formatTimecode(video.time)}
-            </span>
           </div>
           <Scrubber video={video} analysis={analysis} shots={shots} layers={overlayLayers} />
         </div>
@@ -211,7 +206,7 @@ export function MatchView({ match }: { match: Match }) {
         <aside className="flex flex-col gap-3">
           <section className="enter card flex flex-col gap-3 p-4" style={enter(1)}>
             <div className="flex items-center justify-between gap-2">
-              <p className="label">Court</p>
+              <p className="label">{courtView === 'live' ? 'Court' : 'Where they stood'}</p>
               <TextTabs<CourtView>
                 id="court-view"
                 label="Court view"
@@ -219,8 +214,8 @@ export function MatchView({ match }: { match: Match }) {
                 onChange={setCourtView}
                 tabs={[
                   { value: 'live', label: 'Live' },
-                  { value: 'player_1', label: 'P1 heat', disabled: !analysis },
-                  { value: 'opponent', label: 'P2 heat', disabled: !analysis },
+                  { value: 'player_1', label: 'P1', disabled: !analysis },
+                  { value: 'opponent', label: 'P2', disabled: !analysis },
                 ]}
               />
             </div>
@@ -232,11 +227,6 @@ export function MatchView({ match }: { match: Match }) {
                 heatmapFor={courtView === 'live' ? null : courtView}
               />
             </div>
-            <p className="text-xs leading-relaxed text-faint">
-              {courtView === 'live'
-                ? 'Dots show each player now, with their last 1.5 s of movement. Lime dots mark where the ball bounced.'
-                : `Where ${courtView === 'player_1' ? 'P1' : 'P2'} stood during the video. Darker means more time.`}
-            </p>
           </section>
           <div className="enter" style={enter(2)}>
             <CurrentShot
@@ -250,10 +240,8 @@ export function MatchView({ match }: { match: Match }) {
       </div>
 
       {data ? (
-        <>
-          <StatStrip data={data} shotsSoFar={shotsSoFar} index={3} />
-          <PlayerPanels data={data} index={4} />
-          <PointsTable
+        <div className="enter" style={enter(3)}>
+          <Insights
             data={data}
             time={video.time}
             currentShot={currentShot}
@@ -264,9 +252,8 @@ export function MatchView({ match }: { match: Match }) {
             onOutcomeChange={(id, o) => void handleOutcome(id, o)}
             savingPointId={savingPointId}
             editsAreLocal={!HAS_BACKEND}
-            index={6}
           />
-        </>
+        </div>
       ) : null}
     </div>
   )

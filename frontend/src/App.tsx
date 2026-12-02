@@ -112,9 +112,11 @@ export default function App() {
                   /
                 </span>
                 <MatchSwitcher matches={matches} selected={selected} onSelect={setSelectedId} />
-                <span className="hidden sm:inline-flex">
-                  <StatusChip status={selected.status} progress={selected.progress} />
-                </span>
+                {selected.status !== 'completed' ? (
+                  <span className="hidden sm:inline-flex">
+                    <StatusChip status={selected.status} progress={selected.progress} />
+                  </span>
+                ) : null}
               </>
             ) : null}
 
