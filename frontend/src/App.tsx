@@ -1,4 +1,12 @@
 import { useEffect, useState } from 'react'
+import {
+  RiBarChartBoxLine,
+  RiErrorWarningLine,
+  RiFocus3Line,
+  RiRadarLine,
+  RiVideoUploadLine,
+} from '@remixicon/react'
+import { Notice } from './components/ui'
 import { MatchList } from './components/MatchList'
 import { MatchPlayer } from './components/MatchPlayer'
 import { VideoUpload } from './components/VideoUpload'
@@ -86,6 +94,7 @@ export default function App() {
                 error_message: update.error_message,
                 has_tracking: update.has_tracking,
                 has_court: update.has_court,
+                has_analysis: update.has_analysis,
               }
             }),
           )
@@ -105,6 +114,7 @@ export default function App() {
               error_message: update.error_message,
               has_tracking: update.has_tracking,
               has_court: update.has_court,
+              has_analysis: update.has_analysis,
             }
           })
         } catch {
@@ -163,41 +173,38 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-100 via-slate-50 to-emerald-50/40">
-      <header className="border-b border-slate-200/80 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-baseline justify-between gap-4 px-4 py-5 sm:px-6">
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-slate-900">CourtVision</p>
-            <p className="mt-1 text-sm text-slate-600">
-              Upload a match video to detect court keypoints and track two players.
-            </p>
+    <div className="flex min-h-dvh flex-col bg-background-secondary lg:flex-row">
+      <aside className="flex w-full shrink-0 flex-col gap-5 px-4 pt-5 pb-4 lg:sticky lg:top-0 lg:h-dvh lg:w-[300px] lg:overflow-y-auto lg:overscroll-contain lg:ps-5 lg:pe-3">
+        <div className="flex items-center gap-2.5 px-1">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-button-primary text-white">
+            <RiFocus3Line className="size-[18px]" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="text-title leading-5 text-text-primary">CourtVision</p>
+            <p className="text-caption font-normal text-text-secondary">Tennis match analytics</p>
           </div>
         </div>
-      </header>
 
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="flex flex-col gap-6">
-          <VideoUpload onUploaded={handleUploaded} disabled={isLoading} />
-          {isLoading ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 shadow-sm">
-              Loading matches…
-            </div>
-          ) : (
-            <MatchList
-              matches={matches}
-              selectedMatchId={selectedMatch?.match_id ?? null}
-              onSelect={handleSelect}
-              onRemove={handleRemove}
-              removingMatchId={removingMatchId}
-            />
-          )}
-        </aside>
+        <VideoUpload onUploaded={handleUploaded} disabled={isLoading} />
 
-        <div className="flex flex-col gap-4">
+        <MatchList
+          matches={matches}
+          isLoading={isLoading}
+          selectedMatchId={selectedMatch?.match_id ?? null}
+          onSelect={handleSelect}
+          onRemove={handleRemove}
+          removingMatchId={removingMatchId}
+        />
+      </aside>
+
+      <main className="min-w-0 flex-1 p-2 lg:ps-0">
+        <div className="surface min-h-[calc(100dvh-16px)] rounded-2xl">
           {error ? (
-            <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-              {error}
-            </p>
+            <div className="px-6 pt-6">
+              <Notice tone="error" icon={RiErrorWarningLine}>
+                {error}
+              </Notice>
+            </div>
           ) : null}
 
           {selectedMatch ? (
@@ -214,14 +221,49 @@ export default function App() {
               isRemoving={removingMatchId === selectedMatch.match_id}
             />
           ) : (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white/70 p-10 text-center text-sm text-slate-600">
-              {matches.length > 0
-                ? 'Select a match from the list to watch it here.'
-                : 'Upload a video to start watching it here.'}
-            </div>
+            <EmptyState hasMatches={matches.length > 0} />
           )}
         </div>
       </main>
+    </div>
+  )
+}
+
+function EmptyState({ hasMatches }: { hasMatches: boolean }) {
+  const steps = [
+    { icon: RiVideoUploadLine, title: 'Upload a rally', body: 'Broadcast-style footage from behind a baseline works best.' },
+    { icon: RiRadarLine, title: 'We track it', body: 'Court lines, both players and the ball, frame by frame.' },
+    { icon: RiBarChartBoxLine, title: 'Review the match', body: 'Shots, bounces, points, speeds and heatmaps.' },
+  ]
+  return (
+    <div className="flex min-h-[calc(100dvh-18px)] flex-col items-center justify-center gap-8 px-6 py-16 text-center">
+      <div className="enter flex max-w-md flex-col items-center gap-2" style={{ '--i': 0 } as React.CSSProperties}>
+        <h1 className="text-xl font-semibold tracking-tight text-text-primary">
+          {hasMatches ? 'Pick a match to review' : 'Analyze your first match'}
+        </h1>
+        <p className="text-body text-text-secondary">
+          {hasMatches
+            ? 'Choose a match from the sidebar to watch it with tracking, stats and the court view.'
+            : 'Upload a match video from the sidebar. Processing a short rally takes about a minute.'}
+        </p>
+      </div>
+      <ol className="grid w-full max-w-2xl gap-3 sm:grid-cols-3">
+        {steps.map((step, index) => (
+          <li
+            key={step.title}
+            className="enter flex flex-col items-start gap-3 rounded-2xl bg-background-secondary p-4 text-left"
+            style={{ '--i': index + 1 } as React.CSSProperties}
+          >
+            <span className="flex rounded-md bg-white p-1.5 shadow-[0_1px_1px_0_rgb(0_0_0/0.05)]">
+              <step.icon className="size-5 text-neutral-950" aria-hidden />
+            </span>
+            <div>
+              <p className="text-body font-medium text-text-primary">{step.title}</p>
+              <p className="mt-0.5 text-body text-text-secondary">{step.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }

@@ -1,8 +1,6 @@
 import json
 from pathlib import Path
 
-import matplotlib.pyplot as plt
-
 
 def analyze_match(match_data):
     """Return the point totals and average rally length for a match."""
@@ -70,6 +68,8 @@ def get_coordinates(player_shots):
 
 def plot_heatmap(x_values, y_values, weights, title):
     """Draw a player's percentage heatmap with labels in all nine regions."""
+    import matplotlib.pyplot as plt
+
     plt.figure()
     percentages, x_edges, y_edges, image = plt.hist2d(
         x_values,
@@ -185,6 +185,8 @@ if __name__ == "__main__":
     print("Opponent total weight:", sum(opponent_weights))
 
     # Display both players using the same plotting function.
+    import matplotlib.pyplot as plt
+
     plot_heatmap(p1_x, p1_y, p1_weights, "Player 1 Shot Landings")
     plot_heatmap(opponent_x, opponent_y, opponent_weights, "Opponent Shot Landings")
     plt.show()

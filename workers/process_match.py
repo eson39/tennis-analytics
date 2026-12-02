@@ -11,9 +11,16 @@ for path in (REPO_ROOT, BACKEND_ROOT):
     if path_str not in sys.path:
         sys.path.insert(0, path_str)
 
-from app.config import COURT_MODEL_PATH, FRAME_STRIDE, YOLO_MODEL_NAME  # noqa: E402
+from app.config import (  # noqa: E402
+    BALL_MODEL_PATH,
+    COURT_MODEL_PATH,
+    FRAME_STRIDE,
+    YOLO_MODEL_NAME,
+    detect_device,
+)
 from app.storage import (  # noqa: E402
     get_video_file,
+    save_analysis,
     save_court,
     save_tracking,
     update_match_fields,
@@ -22,7 +29,7 @@ from cv.pipeline import run_pipeline  # noqa: E402
 
 
 def process_match(match_id: str) -> None:
-    """Run court keypoints + locked 2-player tracking for a match."""
+    """Run court keypoints, player + ball tracking and shot analysis for a match."""
     try:
         update_match_fields(
             match_id,
@@ -31,6 +38,7 @@ def process_match(match_id: str) -> None:
             error_message=None,
             has_tracking=False,
             has_court=False,
+            has_analysis=False,
         )
 
         video_path = get_video_file(match_id)
@@ -47,7 +55,9 @@ def process_match(match_id: str) -> None:
             video_path,
             court_model_path=COURT_MODEL_PATH,
             yolo_model_path=YOLO_MODEL_NAME,
+            ball_model_path=BALL_MODEL_PATH,
             frame_stride=FRAME_STRIDE,
+            device=detect_device(),
             on_progress=on_progress,
         )
 
@@ -59,6 +69,7 @@ def process_match(match_id: str) -> None:
                 error_message=result.error or "Processing failed",
                 has_tracking=False,
                 has_court=False,
+                has_analysis=False,
             )
             return
 
@@ -66,6 +77,9 @@ def process_match(match_id: str) -> None:
         has_tracking = result.tracking is not None
         if result.tracking is not None:
             save_tracking(match_id, result.tracking)
+        has_analysis = result.analysis is not None
+        if result.analysis is not None:
+            save_analysis(match_id, result.analysis)
 
         update_match_fields(
             match_id,
@@ -74,6 +88,7 @@ def process_match(match_id: str) -> None:
             error_message=result.error,
             has_tracking=has_tracking,
             has_court=True,
+            has_analysis=has_analysis,
         )
     except Exception as exc:  # noqa: BLE001
         update_match_fields(
@@ -83,6 +98,7 @@ def process_match(match_id: str) -> None:
             error_message=str(exc),
             has_tracking=False,
             has_court=False,
+            has_analysis=False,
         )
         debug_path = BACKEND_ROOT / "storage" / "metadata" / f"{match_id}.error.log"
         try:

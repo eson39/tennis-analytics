@@ -29,6 +29,7 @@ class PlayerTrackerConfig:
     hold_missing_frames: int = 90
     person_class_name: str = "person"
     confidence: float = 0.25
+    device: str | None = None
 
 
 class PlayerTracker:
@@ -46,12 +47,10 @@ class PlayerTracker:
         self.model = YOLO(self.config.model_path)
 
     def detect_frame(self, frame: np.ndarray) -> dict[int, list[float]]:
-        results = self.model.track(
-            frame,
-            persist=True,
-            conf=self.config.confidence,
-            verbose=False,
-        )[0]
+        kwargs = {"persist": True, "conf": self.config.confidence, "verbose": False}
+        if self.config.device:
+            kwargs["device"] = self.config.device
+        results = self.model.track(frame, **kwargs)[0]
         names = results.names
         player_dict: dict[int, list[float]] = {}
 

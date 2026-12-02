@@ -8,6 +8,7 @@ from fastapi import UploadFile
 
 from app.config import (
     ALLOWED_VIDEO_EXTENSIONS,
+    ANALYSIS_DIR,
     COURT_DIR,
     METADATA_DIR,
     TRACKS_DIR,
@@ -45,6 +46,10 @@ def _tracking_path(match_id: str) -> Path:
     return TRACKS_DIR / f"{match_id}.json"
 
 
+def _analysis_path(match_id: str) -> Path:
+    return ANALYSIS_DIR / f"{match_id}.json"
+
+
 def _read_metadata(match_id: str) -> dict[str, Any]:
     ensure_storage_dirs()
     path = _metadata_path(match_id)
@@ -74,6 +79,7 @@ def _to_match(data: dict[str, Any]) -> Match:
         error_message=data.get("error_message"),
         has_tracking=bool(data.get("has_tracking", False)),
         has_court=bool(data.get("has_court", False)),
+        has_analysis=bool(data.get("has_analysis", False)),
     )
 
 
@@ -119,6 +125,20 @@ def save_tracking(match_id: str, tracking: dict[str, Any]) -> None:
         json.dump(tracking, file)
 
 
+def save_analysis(match_id: str, analysis: dict[str, Any]) -> None:
+    ensure_storage_dirs()
+    with _analysis_path(match_id).open("w", encoding="utf-8") as file:
+        json.dump(analysis, file)
+
+
+def get_analysis(match_id: str) -> dict[str, Any]:
+    path = _analysis_path(match_id)
+    if not path.exists():
+        raise MatchNotFoundError(f"Analysis for match {match_id} not found")
+    with path.open("r", encoding="utf-8") as file:
+        return json.load(file)
+
+
 def get_court(match_id: str) -> dict[str, Any]:
     path = _court_path(match_id)
     if not path.exists():
@@ -142,6 +162,7 @@ def delete_match(match_id: str) -> None:
     _metadata_path(match_id).unlink(missing_ok=True)
     _court_path(match_id).unlink(missing_ok=True)
     _tracking_path(match_id).unlink(missing_ok=True)
+    _analysis_path(match_id).unlink(missing_ok=True)
     (METADATA_DIR / f"{match_id}.error.log").unlink(missing_ok=True)
 
 async def save_uploaded_video(upload: UploadFile) -> Match:
@@ -184,6 +205,7 @@ async def save_uploaded_video(upload: UploadFile) -> Match:
         "error_message": None,
         "has_tracking": False,
         "has_court": False,
+        "has_analysis": False,
     }
 
     _write_metadata(metadata)

@@ -1,7 +1,7 @@
-export function findFrameAtTime(
-  tracking: { frames: { timestamp_ms: number; players: unknown[] }[] } | null,
+export function findFrameAtTime<F extends { timestamp_ms: number }>(
+  tracking: { frames: F[] } | null,
   timeSeconds: number,
-) {
+): F | null {
   if (!tracking || tracking.frames.length === 0) {
     return null
   }

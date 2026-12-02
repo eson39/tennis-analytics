@@ -1,15 +1,191 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+ * Design tokens, adapted from Johnathan Mo's BoardUI system
+ * (23jmo/columbia-catalog styles/theme.css): Inter + IBM Plex Mono, Tailwind
+ * neutrals, a blue accent ramp, soft layered shadows and gradient primary
+ * buttons. Surface and motion values follow the jmo-workflow better-ui skill.
+ * --------------------------------------------------------------------------- */
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-neutral-100: #f7f7f7;
+  --color-neutral-200: #ebebeb;
+  --color-blue-400: #3392ff;
+
+  --color-accent-50: var(--color-blue-50);
+  --color-accent-100: var(--color-blue-100);
+  --color-accent-200: var(--color-blue-200);
+  --color-accent-300: var(--color-blue-300);
+  --color-accent-400: var(--color-blue-400);
+  --color-accent-500: var(--color-blue-500);
+  --color-accent-600: var(--color-blue-600);
+  --color-accent-700: var(--color-blue-700);
+
+  --radius-2lg: 10px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Text roles: size + line-height + weight in one utility. */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 500;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-title: 1rem;
+  --text-title--line-height: 1.5rem;
+  --text-title--font-weight: 600;
+  --text-metric: 1.75rem;
+  --text-metric--line-height: 2.25rem;
+  --text-metric--font-weight: 500;
+  --text-metric--letter-spacing: -0.01em;
+
+  /* Players: BoardUI chart-1 (teal) and chart-3 (pink). Both read clearly on
+     the blue court in the video and the court view. */
+  --color-p1: var(--color-teal-500);
+  --color-p1-soft: var(--color-teal-100);
+  --color-p1-text: var(--color-teal-700);
+  --color-p2: var(--color-pink-500);
+  --color-p2-soft: var(--color-pink-100);
+  --color-p2-text: var(--color-pink-700);
+  --color-ball: var(--color-yellow-300);
+}
+
 :root {
-  color: #0f172a;
-  background: #f8fafc;
-  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  color-scheme: light;
+  --color-text-primary: var(--color-neutral-950);
+  --color-text-secondary: var(--color-neutral-500);
+  --color-text-tertiary: var(--color-neutral-400);
+  --color-background-full: var(--color-white);
+  --color-background-secondary: var(--color-neutral-100);
+  --color-background-tertiary: var(--color-neutral-200);
+  --color-border-default: var(--color-neutral-200);
+  --color-border-hover: var(--color-neutral-300);
+
+  /* better-ui shadow ring: 1px ring + lift + ambient depth. */
+  --shadow-border:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06),
+    0px 1px 2px -1px oklch(0 0 0 / 0.06),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+  --shadow-border-hover:
+    0px 0px 0px 1px oklch(0 0 0 / 0.08),
+    0px 1px 2px -1px oklch(0 0 0 / 0.08),
+    0px 2px 4px 0px oklch(0 0 0 / 0.06);
+
+  --gradient-button-primary: linear-gradient(180deg, var(--color-accent-500) 0%, var(--color-accent-600) 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, var(--color-accent-400) 0%, var(--color-accent-500) 100%);
+  --gradient-button-primary-active: linear-gradient(180deg, var(--color-accent-600) 0%, var(--color-accent-700) 100%);
+}
+
+@theme inline {
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-tertiary: var(--color-text-tertiary);
+  --color-background-full: var(--color-background-full);
+  --color-background-secondary: var(--color-background-secondary);
+  --color-background-tertiary: var(--color-background-tertiary);
+  --color-border-default: var(--color-border-default);
+  --color-border-hover: var(--color-border-hover);
+  --shadow-border: var(--shadow-border);
+  --shadow-border-hover: var(--shadow-border-hover);
+}
+
+/* Elevated surface: shadow ring for depth, transparent border so
+   forced-colors mode still draws an edge. */
+@utility surface {
+  background-color: var(--color-background-full);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-border);
+}
+
+/* Press feedback: scale to 0.96 over 150ms ease-out; disabled never scales. */
+@utility press {
+  transition-property: scale, background-color, border-color, box-shadow, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    scale: 0.96;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) {
+      scale: 1;
+    }
+  }
+}
+
+/* BoardUI primary button: default gradient on the element, hover gradient on
+   ::before fading in (background-image can't be transitioned directly). */
+@utility bg-button-primary {
+  position: relative;
+  isolation: isolate;
+  background-image: var(--gradient-button-primary);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.2), 0 1px 2px 0 rgb(0 0 0 / 0.08);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: var(--gradient-button-primary-hover);
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled)::before {
+      opacity: 1;
+    }
+  }
+  &:active:not(:disabled) {
+    background-image: var(--gradient-button-primary-active);
+  }
+  &:active:not(:disabled)::before {
+    opacity: 0;
+  }
+  &:disabled {
+    background-image: linear-gradient(180deg, var(--color-neutral-200) 0%, var(--color-neutral-300) 100%);
+    color: var(--color-neutral-500);
+    box-shadow: none;
+  }
+}
+
+/* Staged entrance for infrequent moments (a match's stats appearing):
+   opacity + 4px blur + 12px rise over 300ms, staggered 100ms by --i.
+   Reduced motion gets an opacity-only fade. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    translate: 0 12px;
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+@utility enter {
+  animation: enter-fade 300ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 100ms);
+  @media (prefers-reduced-motion: no-preference) {
+    animation-name: enter;
+  }
+}
+
+:root {
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background: var(--color-background-full);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
 }
 
 * {

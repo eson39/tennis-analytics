@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react'
+import { RiErrorWarningLine, RiFilmLine, RiUploadCloud2Line } from '@remixicon/react'
 import { uploadMatch } from '../services/api'
+import { cx } from '../lib/cx'
+import { Button, Notice } from './ui'
 
 interface VideoUploadProps {
   onUploaded: (matchId: string) => void
@@ -10,6 +13,7 @@ export function VideoUpload({ onUploaded, disabled = false }: VideoUploadProps) 
   const inputRef = useRef<HTMLInputElement>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isUploading, setIsUploading] = useState(false)
+  const [isDragging, setIsDragging] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -35,33 +39,59 @@ export function VideoUpload({ onUploaded, disabled = false }: VideoUploadProps) 
     }
   }
 
-  return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-    >
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">Upload match video</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Record from behind the baseline, then upload an MP4, MOV, or WebM file.
-        </p>
-      </div>
+  const locked = disabled || isUploading
 
-      <label className="flex cursor-pointer flex-col items-start gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-6 transition hover:border-slate-400 hover:bg-slate-100">
-        <span className="text-sm font-medium text-slate-800">
-          {selectedFile ? selectedFile.name : 'Choose a video file'}
+  return (
+    // Card radius 16px = dropzone radius 8px + 8px padding (concentric).
+    <form onSubmit={handleSubmit} className="surface flex flex-col gap-2 rounded-2xl p-2">
+      <label
+        onDragOver={(event) => {
+          event.preventDefault()
+          if (!locked) setIsDragging(true)
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault()
+          setIsDragging(false)
+          if (locked) return
+          const file = event.dataTransfer.files?.[0]
+          if (file) {
+            setSelectedFile(file)
+            setError(null)
+          }
+        }}
+        className={cx(
+          'flex cursor-pointer items-center gap-3 rounded-lg border border-dashed px-3 py-3.5 transition-[background-color,border-color] duration-150 ease-out',
+          'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-500',
+          isDragging
+            ? 'border-accent-400 bg-accent-50'
+            : 'border-neutral-300 bg-neutral-100 hover:border-neutral-400 hover:bg-neutral-200/60',
+          locked && 'cursor-not-allowed opacity-60',
+        )}
+      >
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-300 text-neutral-500">
+          {selectedFile ? (
+            <RiFilmLine className="size-5" aria-hidden />
+          ) : (
+            <RiUploadCloud2Line className="size-5" aria-hidden />
+          )}
         </span>
-        <span className="text-xs text-slate-500">
-          {selectedFile
-            ? `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB`
-            : 'Click to browse'}
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-body font-medium text-text-primary">
+            {selectedFile ? selectedFile.name : 'Upload a match video'}
+          </span>
+          <span className="text-caption font-normal text-text-secondary">
+            {selectedFile
+              ? `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB`
+              : 'Drop a file or browse · MP4, MOV, WebM'}
+          </span>
         </span>
         <input
           ref={inputRef}
           type="file"
           accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/avi,.mp4,.mov,.webm,.mkv,.avi"
           className="sr-only"
-          disabled={disabled || isUploading}
+          disabled={locked}
           onChange={(event) => {
             const file = event.target.files?.[0] ?? null
             setSelectedFile(file)
@@ -71,18 +101,16 @@ export function VideoUpload({ onUploaded, disabled = false }: VideoUploadProps) 
       </label>
 
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+        <Notice tone="error" icon={RiErrorWarningLine}>
           {error}
-        </p>
+        </Notice>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={!selectedFile || disabled || isUploading}
-        className="inline-flex items-center justify-center rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300"
-      >
-        {isUploading ? 'Uploading…' : 'Upload video'}
-      </button>
+      {selectedFile ? (
+        <Button type="submit" variant="primary" disabled={locked} className="w-full">
+          {isUploading ? 'Uploading…' : 'Analyze video'}
+        </Button>
+      ) : null}
     </form>
   )
 }

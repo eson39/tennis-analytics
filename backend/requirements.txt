@@ -7,3 +7,5 @@ numpy==2.2.6
 torch==2.7.1
 torchvision==0.22.1
 ultralytics==8.3.168
+lap==0.5.12
+pytest==9.2.0

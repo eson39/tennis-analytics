@@ -16,3 +16,6 @@ __pycache__/
 *.pt
 models/*.pth
 runs/
+samples/
+backend/storage/analysis/*
+!backend/storage/analysis/.gitkeep

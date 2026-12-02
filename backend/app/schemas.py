@@ -27,6 +27,7 @@ class Match(BaseModel):
     error_message: str | None = None
     has_tracking: bool = False
     has_court: bool = False
+    has_analysis: bool = False
 
 
 class MatchStatusResponse(BaseModel):
@@ -36,6 +37,7 @@ class MatchStatusResponse(BaseModel):
     error_message: str | None = None
     has_tracking: bool = False
     has_court: bool = False
+    has_analysis: bool = False
 
 
 class CourtResponse(BaseModel):
@@ -46,3 +48,16 @@ class CourtResponse(BaseModel):
 class TrackingResponse(BaseModel):
     match_id: str
     tracking: dict[str, Any]
+
+
+class AnalysisResponse(BaseModel):
+    match_id: str
+    analysis: dict[str, Any]
+    summary: dict[str, Any]
+
+
+PointOutcome = Literal["won", "lost", "unknown"]
+
+
+class PointOutcomeUpdate(BaseModel):
+    outcome: PointOutcome

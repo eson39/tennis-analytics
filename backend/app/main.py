@@ -15,24 +15,29 @@ if str(REPO_ROOT) not in sys.path:
 from app.config import ensure_storage_dirs
 from app.jobs import enqueue_match_processing
 from app.schemas import (
+    AnalysisResponse,
     CourtResponse,
     Match,
     MatchCreateResponse,
     MatchStatusResponse,
+    PointOutcomeUpdate,
     TrackingResponse,
 )
 from app.storage import (
     InvalidVideoError,
     MatchNotFoundError,
     delete_match,
+    get_analysis,
     get_court,
     get_match,
     get_tracking,
     get_video_file,
     list_matches,
+    save_analysis,
     save_uploaded_video,
     update_match_fields,
 )
+from cv.analytics.summary import summarize
 from workers.process_match import process_match
 
 
@@ -42,7 +47,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="CourtVision API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="CourtVision API", version="0.3.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -105,6 +110,7 @@ def get_match_status(match_id: str) -> MatchStatusResponse:
         error_message=match.error_message,
         has_tracking=match.has_tracking,
         has_court=match.has_court,
+        has_analysis=match.has_analysis,
     )
 
 
@@ -118,6 +124,7 @@ def reprocess_match(match_id: str) -> MatchStatusResponse:
             error_message=None,
             has_tracking=False,
             has_court=False,
+            has_analysis=False,
         )
     except MatchNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -130,6 +137,7 @@ def reprocess_match(match_id: str) -> MatchStatusResponse:
         error_message=match.error_message,
         has_tracking=match.has_tracking,
         has_court=match.has_court,
+        has_analysis=match.has_analysis,
     )
 
 
@@ -153,6 +161,47 @@ def get_match_tracking(match_id: str) -> TrackingResponse:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return TrackingResponse(match_id=match_id, tracking=tracking)
+
+
+@app.get("/matches/{match_id}/analysis", response_model=AnalysisResponse)
+def get_match_analysis(match_id: str) -> AnalysisResponse:
+    try:
+        get_match(match_id)
+        analysis = get_analysis(match_id)
+    except MatchNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    return AnalysisResponse(
+        match_id=match_id, analysis=analysis, summary=summarize(analysis)
+    )
+
+
+@app.patch(
+    "/matches/{match_id}/points/{point_id}", response_model=AnalysisResponse
+)
+def update_point_outcome(
+    match_id: str, point_id: int, update: PointOutcomeUpdate
+) -> AnalysisResponse:
+    """Correct a point's won/lost result (auto-detection is a best guess)."""
+    try:
+        get_match(match_id)
+        analysis = get_analysis(match_id)
+    except MatchNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    point = next(
+        (p for p in analysis.get("points", []) if p.get("point_id") == point_id),
+        None,
+    )
+    if point is None:
+        raise HTTPException(status_code=404, detail=f"Point {point_id} not found")
+
+    point["outcome"] = update.outcome
+    point["outcome_source"] = "manual"
+    save_analysis(match_id, analysis)
+    return AnalysisResponse(
+        match_id=match_id, analysis=analysis, summary=summarize(analysis)
+    )
 
 
 @app.delete("/matches/{match_id}", status_code=204)
